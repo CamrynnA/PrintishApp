@@ -1,25 +1,19 @@
 class User {
-
-// Variables
+  // Variables
   int userID;
   String fullName;
-  String email;
+  String emailAddress;
   String password;
 
   User({
     required this.userID,
     required this.fullName,
-    required this.email,
+    required this.emailAddress,
     required this.password,
   });
 
-// Functions
-void createAccount() {
+  // Functions
+  void createAccount() {}
 
-}
-
-void login() {
-  
-}
-
+  void login() {}
 }
