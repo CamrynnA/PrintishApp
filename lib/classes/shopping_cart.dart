@@ -8,6 +8,7 @@ class ShoppingCart {
   ShoppingCart({required this.cartID, List<CartItem>? cartItems})
     : cartItems = cartItems ?? [];
 
+  // Functions
   void addPrinter(Printer printer, int quantity) {
     cartItems.add(
       CartItem(

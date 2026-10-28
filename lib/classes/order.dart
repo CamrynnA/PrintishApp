@@ -15,6 +15,7 @@ class Order {
     required this.orderItems,
   });
 
+  // Functions
   void createOrder() {}
 
   void viewOrderDetails() {}

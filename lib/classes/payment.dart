@@ -11,6 +11,7 @@ class Payment {
     required this.paymentMethod,
   });
 
+  // Functions
   void processPayment() {}
 
   void confirmPayment() {}

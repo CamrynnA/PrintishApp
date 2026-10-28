@@ -11,6 +11,7 @@ class CartItem {
     required this.unitPrice,
   });
 
+  // Functions
   double calculateSubtotal() {
     return unitPrice * quantity;
   }
