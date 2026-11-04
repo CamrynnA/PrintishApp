@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-import 'screens/login_screen.dart';
-import 'screens/create_account_screen.dart';
+import 'screens/authentication/login_screen.dart';
+import 'screens/authentication/create_account_screen.dart';
 import 'firebase_options.dart';
 
 // import classes
@@ -31,7 +31,7 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: CreateAccountScreen(),
+      home: LoginScreen(),
     );
   }
 }
