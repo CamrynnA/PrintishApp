@@ -89,35 +89,6 @@ class HomeScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 14, color: Colors.grey),
               ),
 
-              const SizedBox(height: 28),
-
-              // Categories
-              const Text(
-                'Shop by Category',
-                style: TextStyle(
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF242424),
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    categoryItem(Icons.print, 'Laser'),
-                    const SizedBox(width: 14),
-                    categoryItem(Icons.opacity, 'Inkjet'),
-                    const SizedBox(width: 14),
-                    categoryItem(Icons.business, 'Business'),
-                    const SizedBox(width: 14),
-                    categoryItem(Icons.grid_view, 'All-in-One'),
-                  ],
-                ),
-              ),
-
               const SizedBox(height: 30),
 
               // Featured printers
@@ -143,7 +114,7 @@ class HomeScreen extends StatelessWidget {
               ),
 
               const SizedBox(height: 10),
-              // Hardcoded, move to firestore later
+
               printerCard(
                 'HP LaserJet Pro',
                 'Laser Printer',
@@ -194,28 +165,6 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  // Category shortcut
-  Widget categoryItem(IconData icon, String title) {
-    return Column(
-      children: [
-        Container(
-          width: 65,
-          height: 65,
-          decoration: BoxDecoration(
-            color: const Color(0xFFF5C542),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(icon, size: 30, color: const Color(0xFF242424)),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          title,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF242424)),
-        ),
-      ],
     );
   }
 
