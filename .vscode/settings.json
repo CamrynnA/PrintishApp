@@ -4,4 +4,5 @@
         "editor.defaultFormatter": "Dart-Code.dart-code",
         "editor.formatOnSave": true
     },
+    "cmake.sourceDirectory": "/Users/camrynnamaya/Desktop/School/Printish Project/printish_project/windows",
 }

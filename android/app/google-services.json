@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "802298872915",
+    "project_id": "printish-group-2",
+    "storage_bucket": "printish-group-2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:802298872915:android:0a866bde6e8852eb7fb2a6",
+        "android_client_info": {
+          "package_name": "com.example.printish_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCVadYNfWGs7dV3IuRDy4NhZgPqXg4qWL8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
