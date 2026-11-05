@@ -149,6 +149,157 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // Checks whether the current Google account already has a password.
+  bool hasPasswordProvider(User user) {
+    return user.providerData.any(
+      (provider) => provider.providerId == 'password',
+    );
+  }
+
+  // Offers users the option to add a password to their Google account.
+  Future<void> setupPasswordForGoogleUser(User user) async {
+    if (hasPasswordProvider(user)) {
+      return;
+    }
+
+    final TextEditingController newPasswordController = TextEditingController();
+    final TextEditingController confirmPasswordController =
+        TextEditingController();
+
+    final passwordFormKey = GlobalKey<FormState>();
+
+    bool shouldSetPassword = false;
+
+    try {
+      shouldSetPassword =
+          await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) {
+              return AlertDialog(
+                title: const Text('Create a Password'),
+                content: Form(
+                  key: passwordFormKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'You can also log in to Printish using your email '
+                        'and password. Create a password now?',
+                      ),
+                      const SizedBox(height: 20),
+                      TextFormField(
+                        controller: newPasswordController,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'New Password',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter a password.';
+                          }
+
+                          if (value.length < 6) {
+                            return 'Password must be at least 6 characters.';
+                          }
+
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: confirmPasswordController,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Confirm Password',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please confirm your password.';
+                          }
+
+                          if (value != newPasswordController.text) {
+                            return 'Passwords do not match.';
+                          }
+
+                          return null;
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(dialogContext, false);
+                    },
+                    child: const Text('Not Now'),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFF5C542),
+                      foregroundColor: const Color(0xFF242424),
+                    ),
+                    onPressed: () {
+                      if (passwordFormKey.currentState!.validate()) {
+                        Navigator.pop(dialogContext, true);
+                      }
+                    },
+                    child: const Text('Set Password'),
+                  ),
+                ],
+              );
+            },
+          ) ??
+          false;
+
+      if (shouldSetPassword) {
+        try {
+          // Links email/password to the existing Google Firebase account.
+          final credential = EmailAuthProvider.credential(
+            email: user.email!,
+            password: newPasswordController.text,
+          );
+
+          await user.linkWithCredential(credential);
+
+          if (!mounted) return;
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Password created successfully. You can now use either login method.',
+              ),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } on FirebaseAuthException catch (e) {
+          String message = 'Unable to create your password. Please try again.';
+
+          if (e.code == 'provider-already-linked') {
+            message = 'This account already has a password linked.';
+          } else if (e.code == 'email-already-in-use' ||
+              e.code == 'credential-already-in-use') {
+            message = 'This email or password credential is already linked to another account.';
+          } else if (e.code == 'requires-recent-login') {
+            message = 'Please sign in with Google again and try once more.';
+          }
+
+          if (!mounted) return;
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(message), backgroundColor: Colors.red),
+          );
+        }
+      }
+    } finally {
+      newPasswordController.dispose();
+      confirmPasswordController.dispose();
+    }
+  }
+
   // Signs in using a Google account and Firebase Authentication.
   Future<void> signInWithGoogle() async {
     setState(() {
@@ -180,8 +331,15 @@ class _LoginScreenState extends State<LoginScreen> {
       UserCredential credential = await FirebaseAuth.instance
           .signInWithCredential(googleCredential);
 
+      User user = credential.user!;
+
+      // Offers password setup if this account does not have a password.
+      await setupPasswordForGoogleUser(user);
+
       // Creates a customer profile if needed and routes the user.
-      await navigateBasedOnRole(credential.user!, createCustomerProfile: true);
+      if (!mounted) return;
+
+      await navigateBasedOnRole(user, createCustomerProfile: true);
     } on FirebaseAuthException catch (e) {
       String message = 'Google sign-in failed. Please try again.';
 
