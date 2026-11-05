@@ -12,7 +12,20 @@
           "package_name": "com.example.printish_project"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "802298872915-fel45nb103bo2oj9d1dbh9naodij7rt1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.printish_project",
+            "certificate_hash": "9eebd21c3239e971e2e6ae8b292ea3cdd5c2887e"
+          }
+        },
+        {
+          "client_id": "802298872915-fr05ljbb0sl09o0si51gm3t3lr1r69mc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCVadYNfWGs7dV3IuRDy4NhZgPqXg4qWL8"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "802298872915-fr05ljbb0sl09o0si51gm3t3lr1r69mc.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "802298872915-ko0noduamdn7pfbaal9fc6t5lh27vmj3.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.printishProject"
+              }
+            }
+          ]
         }
       }
     }

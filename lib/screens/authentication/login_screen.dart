@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import 'create_account_screen.dart';
 import '../customer/home_screen.dart';
@@ -19,6 +20,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   final _formKey = GlobalKey<FormState>();
 
+  bool isGoogleLoading = false;
+
+  Future<void>? googleInitialization;
+
   @override
   void dispose() {
     emailController.dispose();
@@ -29,6 +34,75 @@ class _LoginScreenState extends State<LoginScreen> {
   // Checks whether the email address has a basic valid format.
   bool isValidEmail(String email) {
     return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+  }
+
+  // Directs users to the correct screen based on their account role.
+  Future<void> navigateBasedOnRole(
+    User user, {
+    bool createCustomerProfile = false,
+  }) async {
+    String userID = user.uid;
+
+    DocumentReference<Map<String, dynamic>> userReference = FirebaseFirestore
+        .instance
+        .collection('users')
+        .doc(userID);
+
+    DocumentSnapshot<Map<String, dynamic>> userDocument = await userReference
+        .get();
+
+    // Creates a customer profile if the user signed in with Google
+    // and does not already have a Firestore profile.
+    if (!userDocument.exists && createCustomerProfile) {
+      await userReference.set({
+        'fullName': user.displayName ?? 'Printish Customer',
+        'emailAddress': user.email ?? '',
+        'role': 'customer',
+      });
+
+      userDocument = await userReference.get();
+    }
+
+    if (!mounted) return;
+
+    if (!userDocument.exists) {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('User profile not found. Please contact support.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    String? role = userDocument.data()?['role'];
+
+    if (role == 'customer') {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const HomeScreen()),
+      );
+    } else if (role == 'admin') {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const AdminScreen()),
+      );
+    } else {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid account role. Please contact support.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   // Checks login information and directs the user based on their role.
@@ -44,52 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
             password: passwordController.text,
           );
 
-      String userID = credential.user!.uid;
-
-      DocumentSnapshot<Map<String, dynamic>> userDocument =
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(userID)
-              .get();
-
-      if (!mounted) return;
-
-      if (!userDocument.exists) {
-        await FirebaseAuth.instance.signOut();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('User profile not found. Please contact support.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
-
-      String? role = userDocument.data()?['role'];
-
-      if (role == 'customer') {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
-      } else if (role == 'admin') {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const AdminScreen()),
-        );
-      } else {
-        await FirebaseAuth.instance.signOut();
-
-        if (!mounted) return;
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Invalid account role. Please contact support.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      await navigateBasedOnRole(credential.user!);
     } on FirebaseAuthException catch (e) {
       String message = 'Login failed. Please try again.';
 
@@ -117,6 +146,73 @@ class _LoginScreenState extends State<LoginScreen> {
           backgroundColor: Colors.red,
         ),
       );
+    }
+  }
+
+  // Signs in using a Google account and Firebase Authentication.
+  Future<void> signInWithGoogle() async {
+    setState(() {
+      isGoogleLoading = true;
+    });
+
+    try {
+      // Initializes Google Sign-In only once.
+      googleInitialization ??= GoogleSignIn.instance.initialize();
+      await googleInitialization;
+
+      // Opens the Google account selection screen.
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+          .authenticate();
+
+      // Gets the Google authentication token.
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      if (googleAuth.idToken == null) {
+        throw Exception('Google did not return an authentication token.');
+      }
+
+      // Creates a Firebase credential using the Google ID token.
+      final OAuthCredential googleCredential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      // Signs the user into Firebase.
+      UserCredential credential = await FirebaseAuth.instance
+          .signInWithCredential(googleCredential);
+
+      // Creates a customer profile if needed and routes the user.
+      await navigateBasedOnRole(credential.user!, createCustomerProfile: true);
+    } on FirebaseAuthException catch (e) {
+      String message = 'Google sign-in failed. Please try again.';
+
+      if (e.code == 'account-exists-with-different-credential') {
+        message =
+            'An account already exists with this email. '
+            'Please use your original login method.';
+      } else if (e.code == 'network-request-failed') {
+        message = 'Please check your internet connection.';
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to sign in with Google. Please try again.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isGoogleLoading = false;
+        });
+      }
     }
   }
 
@@ -217,6 +313,63 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text('OR', style: TextStyle(color: Colors.grey)),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  OutlinedButton(
+                    onPressed: isGoogleLoading ? null : signInWithGoogle,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF242424),
+                      padding: const EdgeInsets.symmetric(vertical: 15),
+                      side: const BorderSide(color: Color(0xFFCCCCCC)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: isGoogleLoading
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF242424),
+                            ),
+                          )
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                'G',
+                                style: TextStyle(
+                                  fontSize: 21,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF4285F4),
+                                ),
+                              ),
+                              SizedBox(width: 12),
+                              Text(
+                                'Continue with Google',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                   ),
 
                   const SizedBox(height: 16),
