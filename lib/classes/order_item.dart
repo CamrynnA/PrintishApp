@@ -1,6 +1,7 @@
 import 'printer.dart';
 
 class OrderItem {
+  // Variables
   Printer printer;
   int quantity;
   double unitPrice;
@@ -11,8 +12,19 @@ class OrderItem {
     required this.unitPrice,
   });
 
-  // Functions
+  // Calculates the subtotal for this order item.
   double calculateSubtotal() {
     return unitPrice * quantity;
+  }
+
+  // Converts the order item into a map.
+  Map<String, dynamic> toMap() {
+    return {
+      'printerID': printer.printerID,
+      'manufacturerName': printer.manufacturerName,
+      'printerType': printer.printerType,
+      'quantity': quantity,
+      'unitPrice': unitPrice,
+    };
   }
 }

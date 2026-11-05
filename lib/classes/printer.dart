@@ -1,6 +1,6 @@
 class Printer {
   // Variables
-  int printerID;
+  String printerID;
   String manufacturerName;
   String printerType;
   String printerSpecs;
@@ -18,10 +18,28 @@ class Printer {
     required this.printerPrice,
   });
 
-  // Functions
-  void viewDetails() {}
+  // Creates a Printer object from Firestore information.
+  factory Printer.fromMap(String printerID, Map<String, dynamic> data) {
+    return Printer(
+      printerID: printerID,
+      manufacturerName: data['manufacturerName'] ?? '',
+      printerType: data['printerType'] ?? '',
+      printerSpecs: data['printerSpecs'] ?? '',
+      printerColors: data['printerColors'] ?? '',
+      printerFeatures: data['printerFeatures'] ?? '',
+      printerPrice: (data['printerPrice'] ?? 0).toDouble(),
+    );
+  }
 
-  void updatePrinterSpecs() {}
-
-  void updatePrinterPrice() {}
+  // Converts a Printer object into Firestore information.
+  Map<String, dynamic> toMap() {
+    return {
+      'manufacturerName': manufacturerName,
+      'printerType': printerType,
+      'printerSpecs': printerSpecs,
+      'printerColors': printerColors,
+      'printerFeatures': printerFeatures,
+      'printerPrice': printerPrice,
+    };
+  }
 }

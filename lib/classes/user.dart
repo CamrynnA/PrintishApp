@@ -1,19 +1,21 @@
 class User {
   // Variables
-  int userID;
+  String userID;
   String fullName;
   String emailAddress;
-  String password;
 
   User({
     required this.userID,
     required this.fullName,
     required this.emailAddress,
-    required this.password,
   });
 
-  // Functions
-  void createAccount() {}
-
-  void login() {}
+  // Creates a User object from Firestore account information.
+  factory User.fromMap(String userID, Map<String, dynamic> data) {
+    return User(
+      userID: userID,
+      fullName: data['fullName'] ?? '',
+      emailAddress: data['emailAddress'] ?? '',
+    );
+  }
 }

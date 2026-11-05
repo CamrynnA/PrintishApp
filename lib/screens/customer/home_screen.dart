@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../classes/printer.dart';
 import '../authentication/login_screen.dart';
 import 'account_screen.dart';
 
@@ -146,25 +148,38 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              printerCard(
-                'HP LaserJet Pro',
-                'Laser Printer',
-                '\$249.99',
-                Icons.print,
-              ),
+              // Loads printers from Firestore
+              StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .collection('printers')
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    debugPrint('Printer loading error: ${snapshot.error}');
+                    return const Text('Unable to load printers.');
+                  }
 
-              printerCard(
-                'Canon PIXMA',
-                'Inkjet Printer',
-                '\$129.99',
-                Icons.print,
-              ),
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-              printerCard(
-                'Brother MFC',
-                'All-in-One Printer',
-                '\$319.99',
-                Icons.print,
+                  final printerDocuments = snapshot.data!.docs;
+
+                  if (printerDocuments.isEmpty) {
+                    return const Text('No printers are available yet.');
+                  }
+
+                  return Column(
+                    children: printerDocuments.map((document) {
+                      final printer = Printer.fromMap(
+                        document.id,
+                        document.data(),
+                      );
+
+                      return printerCard(printer);
+                    }).toList(),
+                  );
+                },
               ),
             ],
           ),
@@ -208,7 +223,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   // Featured printer card
-  Widget printerCard(String name, String type, String price, IconData icon) {
+  Widget printerCard(Printer printer) {
     return Card(
       color: Colors.white,
       elevation: 1,
@@ -225,7 +240,7 @@ class HomeScreen extends StatelessWidget {
                 color: const Color(0xFFF5F5F5),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(icon, size: 45, color: Colors.grey),
+              child: const Icon(Icons.print, size: 45, color: Colors.grey),
             ),
 
             const SizedBox(width: 16),
@@ -235,7 +250,7 @@ class HomeScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    printer.manufacturerName,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -244,12 +259,12 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    type,
+                    printer.printerType,
                     style: const TextStyle(fontSize: 13, color: Colors.grey),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    price,
+                    '\$${printer.printerPrice.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
