@@ -86,7 +86,7 @@ class ManagePrintersScreen extends StatelessWidget {
       },
     );
 
-    // Disposes controllers after the dialog has finished closing.
+    // Disposes controllers after the dialog closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       manufacturerController.dispose();
       typeController.dispose();
@@ -103,7 +103,157 @@ class ManagePrintersScreen extends StatelessWidget {
     }
   }
 
-  // Builds a text field for the printer form.
+  // Opens the form for editing an existing printer.
+  Future<void> editPrinter(BuildContext context, Printer printer) async {
+    final printerService = PrinterService();
+    final formKey = GlobalKey<FormState>();
+
+    final manufacturerController = TextEditingController(
+      text: printer.manufacturerName,
+    );
+    final typeController = TextEditingController(text: printer.printerType);
+    final specsController = TextEditingController(text: printer.printerSpecs);
+    final colorsController = TextEditingController(text: printer.printerColors);
+    final featuresController = TextEditingController(
+      text: printer.printerFeatures,
+    );
+    final priceController = TextEditingController(
+      text: printer.printerPrice.toString(),
+    );
+
+    final updated = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Edit Printer'),
+          content: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  buildTextField(manufacturerController, 'Manufacturer'),
+                  buildTextField(typeController, 'Printer Type'),
+                  buildTextField(specsController, 'Specifications'),
+                  buildTextField(colorsController, 'Colors'),
+                  buildTextField(featuresController, 'Features'),
+                  buildTextField(priceController, 'Price', isPrice: true),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: yellow,
+                foregroundColor: dark,
+              ),
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) return;
+
+                final updatedPrinter = Printer(
+                  printerID: printer.printerID,
+                  manufacturerName: manufacturerController.text.trim(),
+                  printerType: typeController.text.trim(),
+                  printerSpecs: specsController.text.trim(),
+                  printerColors: colorsController.text.trim(),
+                  printerFeatures: featuresController.text.trim(),
+                  printerPrice: double.parse(priceController.text.trim()),
+                );
+
+                try {
+                  await printerService.updatePrinter(updatedPrinter);
+
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext, true);
+                  }
+                } catch (error) {
+                  if (dialogContext.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Could not update printer.'),
+                      ),
+                    );
+                  }
+                }
+              },
+              child: const Text('Save Changes'),
+            ),
+          ],
+        );
+      },
+    );
+
+    // Disposes controllers after the dialog closes.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      manufacturerController.dispose();
+      typeController.dispose();
+      specsController.dispose();
+      colorsController.dispose();
+      featuresController.dispose();
+      priceController.dispose();
+    });
+
+    if (updated == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Printer updated successfully.')),
+      );
+    }
+  }
+
+  // Confirms and deletes a printer listing.
+  Future<void> deletePrinter(BuildContext context, Printer printer) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Printer'),
+          content: Text(
+            'Are you sure you want to delete '
+            '${printer.manufacturerName}? This cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      await PrinterService().deletePrinter(printer.printerID);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Printer deleted successfully.')),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not delete printer.')),
+        );
+      }
+    }
+  }
+
+  // Builds a text field for the printer forms.
   Widget buildTextField(
     TextEditingController controller,
     String label, {
@@ -210,6 +360,47 @@ class ManagePrintersScreen extends StatelessWidget {
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
+                          ),
+
+                          // Three-dot menu for printer actions.
+                          PopupMenuButton<String>(
+                            tooltip: 'Printer options',
+                            onSelected: (value) {
+                              if (value == 'edit') {
+                                editPrinter(context, printer);
+                              } else if (value == 'delete') {
+                                deletePrinter(context, printer);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem<String>(
+                                value: 'edit',
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.edit, size: 20),
+                                    SizedBox(width: 10),
+                                    Text('Edit Listing'),
+                                  ],
+                                ),
+                              ),
+                              const PopupMenuItem<String>(
+                                value: 'delete',
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete,
+                                      color: Colors.red,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 10),
+                                    Text(
+                                      'Delete Listing',
+                                      style: TextStyle(color: Colors.red),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
