@@ -4,6 +4,18 @@ import 'package:firebase_core/firebase_core.dart';
 import 'screens/authentication/login_screen.dart';
 import 'firebase_options.dart';
 
+// Removing weird screen strecth from scrolling
+class NoStretchScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -17,9 +29,10 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginScreen(),
+      scrollBehavior: NoStretchScrollBehavior(),
+      home: const LoginScreen(),
     );
   }
 }
