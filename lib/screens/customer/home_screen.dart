@@ -259,7 +259,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 5),
                   Text(
-                    printer.printerType,
+                    printer.printerCategories.join(', '),
                     style: const TextStyle(fontSize: 13, color: Colors.grey),
                   ),
                   const SizedBox(height: 8),

@@ -9,79 +9,214 @@ class ManagePrintersScreen extends StatelessWidget {
   static const Color yellow = Color(0xFFF5C542);
   static const Color dark = Color(0xFF242424);
 
+  static const List<String> categories = [
+    'Laser',
+    'Inkjet',
+    'Dot Matrix',
+    'Thermal',
+    'Dye-Sublimation',
+    'Solid Ink',
+    'Large Format',
+  ];
+
+  // Opens the category selection window.
+  Future<void> chooseCategories(
+    BuildContext context,
+    List<String> selectedCategories,
+    VoidCallback onChanged,
+  ) async {
+    final temporaryCategories = List<String>.from(selectedCategories);
+
+    final result = await showDialog<List<String>>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Select Categories'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: categories.map((category) {
+                    return CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(category),
+                      value: temporaryCategories.contains(category),
+                      activeColor: yellow,
+                      onChanged: (selected) {
+                        setDialogState(() {
+                          if (selected == true) {
+                            temporaryCategories.add(category);
+                          } else {
+                            temporaryCategories.remove(category);
+                          }
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: yellow,
+                    foregroundColor: dark,
+                  ),
+                  onPressed: () {
+                    Navigator.pop(dialogContext, temporaryCategories);
+                  },
+                  child: const Text('Done'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (result != null) {
+      selectedCategories
+        ..clear()
+        ..addAll(result);
+
+      onChanged();
+    }
+  }
+
+  // Builds the category selection input box.
+  Widget buildCategoryField(
+    BuildContext context,
+    List<String> selectedCategories,
+    VoidCallback onChanged,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: InkWell(
+        onTap: () => chooseCategories(context, selectedCategories, onChanged),
+        borderRadius: BorderRadius.circular(4),
+        child: InputDecorator(
+          decoration: const InputDecoration(
+            labelText: 'Printer Categories',
+            border: OutlineInputBorder(),
+            suffixIcon: Icon(Icons.arrow_drop_down),
+          ),
+          child: Text(
+            selectedCategories.isEmpty
+                ? 'Select categories'
+                : selectedCategories.join(', '),
+            style: TextStyle(
+              color: selectedCategories.isEmpty ? Colors.grey : dark,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   // Opens the form for adding a printer.
   Future<void> addPrinter(BuildContext context) async {
     final printerService = PrinterService();
     final formKey = GlobalKey<FormState>();
 
     final manufacturerController = TextEditingController();
-    final typeController = TextEditingController();
     final specsController = TextEditingController();
     final colorsController = TextEditingController();
     final featuresController = TextEditingController();
     final priceController = TextEditingController();
 
+    final selectedCategories = <String>[];
+
     final added = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Add Printer'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  buildTextField(manufacturerController, 'Manufacturer'),
-                  buildTextField(typeController, 'Printer Type'),
-                  buildTextField(specsController, 'Specifications'),
-                  buildTextField(colorsController, 'Colors'),
-                  buildTextField(featuresController, 'Features'),
-                  buildTextField(priceController, 'Price', isPrice: true),
-                ],
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Add Printer'),
+              content: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      buildTextField(manufacturerController, 'Manufacturer'),
+                      buildCategoryField(
+                        dialogContext,
+                        selectedCategories,
+                        () => setDialogState(() {}),
+                      ),
+                      if (selectedCategories.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Select at least one category.',
+                              style: TextStyle(color: Colors.red, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      buildTextField(specsController, 'Specifications'),
+                      buildTextField(colorsController, 'Colors'),
+                      buildTextField(featuresController, 'Features'),
+                      buildTextField(priceController, 'Price', isPrice: true),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: yellow,
-                foregroundColor: dark,
-              ),
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: yellow,
+                    foregroundColor: dark,
+                  ),
+                  onPressed: () async {
+                    if (!formKey.currentState!.validate()) return;
 
-                final printer = Printer(
-                  printerID: '',
-                  manufacturerName: manufacturerController.text.trim(),
-                  printerType: typeController.text.trim(),
-                  printerSpecs: specsController.text.trim(),
-                  printerColors: colorsController.text.trim(),
-                  printerFeatures: featuresController.text.trim(),
-                  printerPrice: double.parse(priceController.text.trim()),
-                );
+                    if (selectedCategories.isEmpty) {
+                      setDialogState(() {});
+                      return;
+                    }
 
-                try {
-                  await printerService.addPrinter(printer);
-
-                  if (dialogContext.mounted) {
-                    Navigator.pop(dialogContext, true);
-                  }
-                } catch (error) {
-                  if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Could not add printer.')),
+                    final printer = Printer(
+                      printerID: '',
+                      manufacturerName: manufacturerController.text.trim(),
+                      printerCategories: List.from(selectedCategories),
+                      printerSpecs: specsController.text.trim(),
+                      printerColors: colorsController.text.trim(),
+                      printerFeatures: featuresController.text.trim(),
+                      printerPrice: double.parse(priceController.text.trim()),
                     );
-                  }
-                }
-              },
-              child: const Text('Save Printer'),
-            ),
-          ],
+
+                    try {
+                      await printerService.addPrinter(printer);
+
+                      if (dialogContext.mounted) {
+                        Navigator.pop(dialogContext, true);
+                      }
+                    } catch (error) {
+                      if (dialogContext.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not add printer.'),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: const Text('Save Printer'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -89,7 +224,6 @@ class ManagePrintersScreen extends StatelessWidget {
     // Disposes controllers after the dialog closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       manufacturerController.dispose();
-      typeController.dispose();
       specsController.dispose();
       colorsController.dispose();
       featuresController.dispose();
@@ -111,7 +245,6 @@ class ManagePrintersScreen extends StatelessWidget {
     final manufacturerController = TextEditingController(
       text: printer.manufacturerName,
     );
-    final typeController = TextEditingController(text: printer.printerType);
     final specsController = TextEditingController(text: printer.printerSpecs);
     final colorsController = TextEditingController(text: printer.printerColors);
     final featuresController = TextEditingController(
@@ -121,69 +254,95 @@ class ManagePrintersScreen extends StatelessWidget {
       text: printer.printerPrice.toString(),
     );
 
+    final selectedCategories = List<String>.from(printer.printerCategories);
+
     final updated = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Edit Printer'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  buildTextField(manufacturerController, 'Manufacturer'),
-                  buildTextField(typeController, 'Printer Type'),
-                  buildTextField(specsController, 'Specifications'),
-                  buildTextField(colorsController, 'Colors'),
-                  buildTextField(featuresController, 'Features'),
-                  buildTextField(priceController, 'Price', isPrice: true),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: yellow,
-                foregroundColor: dark,
-              ),
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
-
-                final updatedPrinter = Printer(
-                  printerID: printer.printerID,
-                  manufacturerName: manufacturerController.text.trim(),
-                  printerType: typeController.text.trim(),
-                  printerSpecs: specsController.text.trim(),
-                  printerColors: colorsController.text.trim(),
-                  printerFeatures: featuresController.text.trim(),
-                  printerPrice: double.parse(priceController.text.trim()),
-                );
-
-                try {
-                  await printerService.updatePrinter(updatedPrinter);
-
-                  if (dialogContext.mounted) {
-                    Navigator.pop(dialogContext, true);
-                  }
-                } catch (error) {
-                  if (dialogContext.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Could not update printer.'),
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Edit Printer'),
+              content: Form(
+                key: formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      buildTextField(manufacturerController, 'Manufacturer'),
+                      buildCategoryField(
+                        dialogContext,
+                        selectedCategories,
+                        () => setDialogState(() {}),
                       ),
+                      if (selectedCategories.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 12),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              'Select at least one category.',
+                              style: TextStyle(color: Colors.red, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      buildTextField(specsController, 'Specifications'),
+                      buildTextField(colorsController, 'Colors'),
+                      buildTextField(featuresController, 'Features'),
+                      buildTextField(priceController, 'Price', isPrice: true),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: const Text('Cancel'),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: yellow,
+                    foregroundColor: dark,
+                  ),
+                  onPressed: () async {
+                    if (!formKey.currentState!.validate()) return;
+
+                    if (selectedCategories.isEmpty) {
+                      setDialogState(() {});
+                      return;
+                    }
+
+                    final updatedPrinter = Printer(
+                      printerID: printer.printerID,
+                      manufacturerName: manufacturerController.text.trim(),
+                      printerCategories: List.from(selectedCategories),
+                      printerSpecs: specsController.text.trim(),
+                      printerColors: colorsController.text.trim(),
+                      printerFeatures: featuresController.text.trim(),
+                      printerPrice: double.parse(priceController.text.trim()),
                     );
-                  }
-                }
-              },
-              child: const Text('Save Changes'),
-            ),
-          ],
+
+                    try {
+                      await printerService.updatePrinter(updatedPrinter);
+
+                      if (dialogContext.mounted) {
+                        Navigator.pop(dialogContext, true);
+                      }
+                    } catch (error) {
+                      if (dialogContext.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Could not update printer.'),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: const Text('Save Changes'),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -191,7 +350,6 @@ class ManagePrintersScreen extends StatelessWidget {
     // Disposes controllers after the dialog closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       manufacturerController.dispose();
-      typeController.dispose();
       specsController.dispose();
       colorsController.dispose();
       featuresController.dispose();
@@ -361,8 +519,6 @@ class ManagePrintersScreen extends StatelessWidget {
                               fontWeight: FontWeight.bold,
                             ),
                           ),
-
-                          // Three-dot menu for printer actions.
                           PopupMenuButton<String>(
                             tooltip: 'Printer options',
                             onSelected: (value) {
@@ -405,7 +561,9 @@ class ManagePrintersScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text('Type: ${printer.printerType}'),
+                      Text(
+                        'Categories: ${printer.printerCategories.join(', ')}',
+                      ),
                       Text('Specifications: ${printer.printerSpecs}'),
                       Text('Colors: ${printer.printerColors}'),
                       Text('Features: ${printer.printerFeatures}'),

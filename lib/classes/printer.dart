@@ -2,7 +2,7 @@ class Printer {
   // Variables
   String printerID;
   String manufacturerName;
-  String printerType;
+  List<String> printerCategories;
   String printerSpecs;
   String printerColors;
   String printerFeatures;
@@ -11,7 +11,7 @@ class Printer {
   Printer({
     required this.printerID,
     required this.manufacturerName,
-    required this.printerType,
+    required this.printerCategories,
     required this.printerSpecs,
     required this.printerColors,
     required this.printerFeatures,
@@ -23,7 +23,7 @@ class Printer {
     return Printer(
       printerID: printerID,
       manufacturerName: data['manufacturerName'] ?? '',
-      printerType: data['printerType'] ?? '',
+      printerCategories: List<String>.from(data['printerCategories'] ?? []),
       printerSpecs: data['printerSpecs'] ?? '',
       printerColors: data['printerColors'] ?? '',
       printerFeatures: data['printerFeatures'] ?? '',
@@ -35,7 +35,7 @@ class Printer {
   Map<String, dynamic> toMap() {
     return {
       'manufacturerName': manufacturerName,
-      'printerType': printerType,
+      'printerCategories': printerCategories,
       'printerSpecs': printerSpecs,
       'printerColors': printerColors,
       'printerFeatures': printerFeatures,
