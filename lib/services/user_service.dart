@@ -14,4 +14,9 @@ class UserService {
       }).toList();
     });
   }
+
+  // Promotes a customer account to admin.
+  Future<void> promoteToAdmin(String userID) async {
+    await userCollection.doc(userID).update({'role': 'admin'});
+  }
 }
