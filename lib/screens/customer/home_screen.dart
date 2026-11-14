@@ -6,6 +6,9 @@ import '../../classes/printer.dart';
 import '../authentication/login_screen.dart';
 import 'account_screen.dart';
 
+import '../../services/cart_service.dart';
+import 'cart_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -61,7 +64,12 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.shopping_cart_outlined),
             tooltip: 'Shopping Cart',
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CartScreen()),
+              );
+            },
           ),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined),
@@ -176,7 +184,7 @@ class HomeScreen extends StatelessWidget {
                         document.data(),
                       );
 
-                      return printerCard(printer);
+                      return printerCard(context, printer);
                     }).toList(),
                   );
                 },
@@ -193,7 +201,12 @@ class HomeScreen extends StatelessWidget {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
-          if (index == 3) {
+          if (index == 2) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CartScreen()),
+            );
+          } else if (index == 3) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const AccountScreen()),
@@ -223,7 +236,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   // Featured printer card
-  Widget printerCard(Printer printer) {
+  Widget printerCard(BuildContext context, Printer printer) {
     return Card(
       color: Colors.white,
       elevation: 1,
@@ -275,7 +288,22 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
 
-            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+            //Added to cart button and banner
+            IconButton(
+              icon: const Icon(Icons.add),
+              color: const Color(0xFF242424),
+              tooltip: 'Add to Cart',
+              onPressed: () {
+                CartService.instance.addPrinter(printer);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Printer added to cart'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
