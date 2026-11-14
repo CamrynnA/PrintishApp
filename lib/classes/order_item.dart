@@ -22,7 +22,7 @@ class OrderItem {
     return {
       'printerID': printer.printerID,
       'manufacturerName': printer.manufacturerName,
-      'printerType': printer.printerType,
+      'printerCategories': printer.printerCategories,
       'quantity': quantity,
       'unitPrice': unitPrice,
     };
