@@ -41,7 +41,8 @@ class CartScreen extends StatelessWidget {
                           children: [
                             Text(item.printer.manufacturerName,
                                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                            Text(item.printer.printerType),
+                            //Fixed
+                            Text(item.printer.printerCategories.join(', ')),
                             Text('\$${item.unitPrice.toStringAsFixed(2)} each'),
                             Row(
                               children: [
