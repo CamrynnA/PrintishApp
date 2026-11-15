@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/cart_service.dart';
 
 class CheckoutScreen extends StatefulWidget {
@@ -31,7 +32,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final month = int.parse(value.substring(0, 2));
     final year = 2000 + int.parse(value.substring(3, 5));
     final now = DateTime.now();
-    if (month < 1 || month > 12 || year < now.year ||
+    if (month < 1 ||
+        month > 12 ||
+        year < now.year ||
         (year == now.year && month < now.month)) {
       return 'Use a valid future expiration';
     }
@@ -56,13 +59,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               children: [
                 const Icon(Icons.check_circle, color: Colors.green, size: 70),
                 const SizedBox(height: 12),
-                const Text('Simulated payment successful!',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Simulated payment successful!',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
                 Text('Total: \$${total.toStringAsFixed(2)}'),
                 const Text('No real payment was made.'),
                 const SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
+                  onPressed: () =>
+                      Navigator.popUntil(context, (route) => route.isFirst),
                   child: const Text('Return to Home'),
                 ),
               ],
@@ -78,7 +84,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final cart = CartService.instance;
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
-      appBar: AppBar(title: const Text('Checkout'), backgroundColor: Colors.white),
+      appBar: AppBar(
+        title: const Text('Checkout'),
+        backgroundColor: Colors.white,
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -86,26 +95,37 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Order total: \$${cart.total.toStringAsFixed(2)}',
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              Text(
+                'Order total: \$${cart.total.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 12),
               const Text('TEST PAYMENT ONLY'),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _name,
                 decoration: const InputDecoration(labelText: 'Cardholder name'),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Enter a test name' : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Enter a test name' : null,
               ),
               TextFormField(
                 controller: _number,
-                decoration: const InputDecoration(labelText: 'Card number (16 digits)'),
+                decoration: const InputDecoration(
+                  labelText: 'Card number (16 digits)',
+                ),
                 keyboardType: TextInputType.number,
                 validator: (v) => v == null || !RegExp(r'^\d{16}$').hasMatch(v)
-                    ? 'Enter 16 test digits' : null,
+                    ? 'Enter 16 test digits'
+                    : null,
               ),
               TextFormField(
                 controller: _expiry,
-                decoration: const InputDecoration(labelText: 'Expiration Date (MM/YY)'),
+                decoration: const InputDecoration(
+                  labelText: 'Expiration Date (MM/YY)',
+                ),
                 validator: _validateExpiry,
               ),
               TextFormField(
@@ -114,7 +134,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 keyboardType: TextInputType.number,
                 obscureText: true,
                 validator: (v) => v == null || !RegExp(r'^\d{3}$').hasMatch(v)
-                    ? 'Enter 3 test digits' : null,
+                    ? 'Enter 3 test digits'
+                    : null,
               ),
               const SizedBox(height: 24),
               ElevatedButton(

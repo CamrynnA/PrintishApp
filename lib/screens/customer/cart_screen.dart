@@ -39,8 +39,13 @@ class CartScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(item.printer.manufacturerName,
-                                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                            Text(
+                              item.printer.manufacturerName,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             //Fixed
                             Text(item.printer.printerCategories.join(', ')),
                             Text('\$${item.unitPrice.toStringAsFixed(2)} each'),
@@ -49,7 +54,8 @@ class CartScreen extends StatelessWidget {
                                 IconButton(
                                   tooltip: 'Decrease quantity',
                                   icon: const Icon(Icons.remove_circle_outline),
-                                  onPressed: () => cart.changeQuantity(item, -1),
+                                  onPressed: () =>
+                                      cart.changeQuantity(item, -1),
                                 ),
                                 Text('${item.quantity}'),
                                 IconButton(
@@ -58,7 +64,9 @@ class CartScreen extends StatelessWidget {
                                   onPressed: () => cart.changeQuantity(item, 1),
                                 ),
                                 const Spacer(),
-                                Text('\$${item.calculateSubtotal().toStringAsFixed(2)}'),
+                                Text(
+                                  '\$${item.calculateSubtotal().toStringAsFixed(2)}',
+                                ),
                                 IconButton(
                                   tooltip: 'Remove printer',
                                   icon: const Icon(Icons.delete_outline),
@@ -78,8 +86,13 @@ class CartScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('Total: \$${cart.total.toStringAsFixed(2)}',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Total: \$${cart.total.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -88,7 +101,9 @@ class CartScreen extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                        MaterialPageRoute(
+                          builder: (_) => const CheckoutScreen(),
+                        ),
                       ),
                       child: const Text('Checkout'),
                     ),

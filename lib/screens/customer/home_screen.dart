@@ -204,16 +204,12 @@ class HomeScreen extends StatelessWidget {
           if (index == 2) {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const CartScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const CartScreen()),
             );
           } else if (index == 3) {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const AccountScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const AccountScreen()),
             );
           }
         },
