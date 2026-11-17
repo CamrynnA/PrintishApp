@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../authentication/login_screen.dart';
 
+import 'order_history_screen.dart';
+
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
 
@@ -204,9 +206,11 @@ class _AccountScreenState extends State<AccountScreen> {
                   title: 'Order History',
                   subtitle: 'View your previous orders',
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Order History is coming soon.'),
+                    // Opens the Order History screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const OrderHistoryScreen(),
                       ),
                     );
                   },
