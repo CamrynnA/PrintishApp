@@ -9,6 +9,8 @@ import 'account_screen.dart';
 import '../../services/cart_service.dart';
 import 'cart_screen.dart';
 
+import 'search_categories_screen.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -201,15 +203,28 @@ class HomeScreen extends StatelessWidget {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
-          if (index == 2) {
+          if (index == 1) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const CartScreen()),
+              MaterialPageRoute(
+                builder: (context) => const SearchCategoriesScreen(),
+              ),
             );
-          } else if (index == 3) {
+          }
+          else if (index == 2) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const AccountScreen()),
+              MaterialPageRoute(
+                builder: (context) => const CartScreen(),
+              ),
+            );
+          }
+          else if (index == 3) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AccountScreen(),
+              ),
             );
           }
         },
