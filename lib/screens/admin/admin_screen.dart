@@ -145,26 +145,34 @@ class AdminScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.admin_panel_settings_outlined,
-                  size: 55,
-                  color: Color(0xFF242424),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Admin Dashboard',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
+                const Center(
+                  child: Icon(
+                    Icons.admin_panel_settings_outlined,
+                    size: 55,
                     color: Color(0xFF242424),
                   ),
                 ),
+                const SizedBox(height: 12),
+                const Center(
+                  child: Text(
+                    'Admin Dashboard',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF242424),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 6),
-                Text(
-                  'Welcome, $adminName!',
-                  style: const TextStyle(
-                    fontSize: 17,
-                    color: Color(0xFF555555),
+                Center(
+                  child: Text(
+                    'Welcome, $adminName!',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      color: Color(0xFF555555),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),

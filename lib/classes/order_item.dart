@@ -21,6 +21,7 @@ class OrderItem {
   Map<String, dynamic> toMap() {
     return {
       'printerID': printer.printerID,
+      'printerName': printer.printerName,
       'manufacturerName': printer.manufacturerName,
       'printerCategories': printer.printerCategories,
       'quantity': quantity,

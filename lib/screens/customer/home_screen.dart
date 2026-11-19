@@ -291,12 +291,17 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      printer.manufacturerName,
+                      printer.printerName,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF242424),
                       ),
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Manufacturer: ${printer.manufacturerName}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                     const SizedBox(height: 5),
                     Text(

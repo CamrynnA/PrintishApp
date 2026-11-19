@@ -1,6 +1,7 @@
 class Printer {
   // Variables
   String printerID;
+  String printerName;
   String manufacturerName;
   List<String> printerCategories;
   String printerSpecs;
@@ -10,6 +11,7 @@ class Printer {
 
   Printer({
     required this.printerID,
+    this.printerName = '',
     required this.manufacturerName,
     required this.printerCategories,
     required this.printerSpecs,
@@ -22,6 +24,7 @@ class Printer {
   factory Printer.fromMap(String printerID, Map<String, dynamic> data) {
     return Printer(
       printerID: printerID,
+      printerName: data['printerName'] ?? data['manufacturerName'] ?? '',
       manufacturerName: data['manufacturerName'] ?? '',
       printerCategories: List<String>.from(data['printerCategories'] ?? []),
       printerSpecs: data['printerSpecs'] ?? '',
@@ -34,6 +37,7 @@ class Printer {
   // Converts a Printer object into Firestore information.
   Map<String, dynamic> toMap() {
     return {
+      'printerName': printerName,
       'manufacturerName': manufacturerName,
       'printerCategories': printerCategories,
       'printerSpecs': printerSpecs,

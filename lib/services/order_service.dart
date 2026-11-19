@@ -62,6 +62,7 @@ class OrderService {
         .map(
           (item) => {
             'printerID': item.printer.printerID,
+            'printerName': item.printer.printerName,
             'manufacturerName': item.printer.manufacturerName,
             'printerCategories': item.printer.printerCategories,
             'quantity': item.quantity,

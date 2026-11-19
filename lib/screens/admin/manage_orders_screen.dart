@@ -58,14 +58,21 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
     final shortOrderID = orderID.toLowerCase();
     final items = order['orderItems'] as List<dynamic>? ?? [];
 
+    final printerNames = items
+        .whereType<Map>()
+        .map((item) => (item['printerName'] ?? '').toString().toLowerCase())
+        .join(' ');
+
     final manufacturerNames = items
-        .map((item) {
-          return (item['manufacturerName'] ?? '').toString().toLowerCase();
-        })
+        .whereType<Map>()
+        .map(
+          (item) => (item['manufacturerName'] ?? '').toString().toLowerCase(),
+        )
         .join(' ');
 
     return userID.contains(search) ||
         shortOrderID.contains(search) ||
+        printerNames.contains(search) ||
         manufacturerNames.contains(search);
   }
 
@@ -107,11 +114,15 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Order ${action.toLowerCase()}ed successfully.'),
-        ),
-      );
+      final successMessage = switch (action) {
+        'Confirm' => 'Order confirmed successfully.',
+        'Deny' => 'Order denied successfully.',
+        'Cancel' => 'Order cancelled successfully.',
+        _ => 'Order updated successfully.',
+      };
+
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(successMessage)));
     } catch (e) {
       if (!mounted) return;
 
@@ -177,8 +188,9 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
 
                   if (items.isEmpty) const Text('No items found.'),
 
-                  ...items.map((item) {
-                    final name = item['manufacturerName'] ?? 'Unknown Printer';
+                  ...items.whereType<Map>().map((item) {
+                    final name = item['printerName'] ?? 'Unknown Printer';
+                    final manufacturer = item['manufacturerName'] ?? 'Unknown';
                     final quantity = item['quantity'] ?? 0;
                     final price = item['unitPrice'] ?? 0;
 
@@ -191,6 +203,7 @@ class _ManageOrdersScreenState extends State<ManageOrdersScreen> {
                             name.toString(),
                             style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
+                          Text('Manufacturer: $manufacturer'),
                           Text('Quantity: $quantity'),
                           Text('Unit Price: ${_formatPrice(price)}'),
                           if (item['printerCategories'] != null)

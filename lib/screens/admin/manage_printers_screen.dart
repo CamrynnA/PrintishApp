@@ -122,6 +122,7 @@ class ManagePrintersScreen extends StatelessWidget {
     final printerService = PrinterService();
     final formKey = GlobalKey<FormState>();
 
+    final printerNameController = TextEditingController();
     final manufacturerController = TextEditingController();
     final specsController = TextEditingController();
     final colorsController = TextEditingController();
@@ -137,34 +138,53 @@ class ManagePrintersScreen extends StatelessWidget {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text('Add Printer'),
-              content: Form(
-                key: formKey,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      buildTextField(manufacturerController, 'Manufacturer'),
-                      buildCategoryField(
-                        dialogContext,
-                        selectedCategories,
-                        () => setDialogState(() {}),
-                      ),
-                      if (selectedCategories.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 12),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Select at least one category.',
-                              style: TextStyle(color: Colors.red, fontSize: 12),
+              content: SizedBox(
+                width: 400,
+                child: Form(
+                  key: formKey,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        buildTextField(printerNameController, 'Printer Name'),
+                        buildTextField(manufacturerController, 'Manufacturer'),
+                        buildCategoryField(
+                          dialogContext,
+                          selectedCategories,
+                          () => setDialogState(() {}),
+                        ),
+                        if (selectedCategories.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 12),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Select at least one category.',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
                           ),
+                        buildTextField(
+                          specsController,
+                          'Specifications',
+                          isMultiline: true,
                         ),
-                      buildTextField(specsController, 'Specifications'),
-                      buildTextField(colorsController, 'Colors'),
-                      buildTextField(featuresController, 'Features'),
-                      buildTextField(priceController, 'Price', isPrice: true),
-                    ],
+                        buildTextField(
+                          colorsController,
+                          'Colors',
+                          isMultiline: true,
+                        ),
+                        buildTextField(
+                          featuresController,
+                          'Features',
+                          isMultiline: true,
+                        ),
+                        buildTextField(priceController, 'Price', isPrice: true),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -188,6 +208,7 @@ class ManagePrintersScreen extends StatelessWidget {
 
                     final printer = Printer(
                       printerID: '',
+                      printerName: printerNameController.text.trim(),
                       manufacturerName: manufacturerController.text.trim(),
                       printerCategories: List.from(selectedCategories),
                       printerSpecs: specsController.text.trim(),
@@ -223,6 +244,7 @@ class ManagePrintersScreen extends StatelessWidget {
 
     // Disposes controllers after the dialog closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      printerNameController.dispose();
       manufacturerController.dispose();
       specsController.dispose();
       colorsController.dispose();
@@ -242,6 +264,9 @@ class ManagePrintersScreen extends StatelessWidget {
     final printerService = PrinterService();
     final formKey = GlobalKey<FormState>();
 
+    final printerNameController = TextEditingController(
+      text: printer.printerName,
+    );
     final manufacturerController = TextEditingController(
       text: printer.manufacturerName,
     );
@@ -263,34 +288,53 @@ class ManagePrintersScreen extends StatelessWidget {
           builder: (context, setDialogState) {
             return AlertDialog(
               title: const Text('Edit Printer'),
-              content: Form(
-                key: formKey,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      buildTextField(manufacturerController, 'Manufacturer'),
-                      buildCategoryField(
-                        dialogContext,
-                        selectedCategories,
-                        () => setDialogState(() {}),
-                      ),
-                      if (selectedCategories.isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: 12),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text(
-                              'Select at least one category.',
-                              style: TextStyle(color: Colors.red, fontSize: 12),
+              content: SizedBox(
+                width: 400,
+                child: Form(
+                  key: formKey,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        buildTextField(printerNameController, 'Printer Name'),
+                        buildTextField(manufacturerController, 'Manufacturer'),
+                        buildCategoryField(
+                          dialogContext,
+                          selectedCategories,
+                          () => setDialogState(() {}),
+                        ),
+                        if (selectedCategories.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: 12),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                'Select at least one category.',
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                              ),
                             ),
                           ),
+                        buildTextField(
+                          specsController,
+                          'Specifications',
+                          isMultiline: true,
                         ),
-                      buildTextField(specsController, 'Specifications'),
-                      buildTextField(colorsController, 'Colors'),
-                      buildTextField(featuresController, 'Features'),
-                      buildTextField(priceController, 'Price', isPrice: true),
-                    ],
+                        buildTextField(
+                          colorsController,
+                          'Colors',
+                          isMultiline: true,
+                        ),
+                        buildTextField(
+                          featuresController,
+                          'Features',
+                          isMultiline: true,
+                        ),
+                        buildTextField(priceController, 'Price', isPrice: true),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -314,6 +358,7 @@ class ManagePrintersScreen extends StatelessWidget {
 
                     final updatedPrinter = Printer(
                       printerID: printer.printerID,
+                      printerName: printerNameController.text.trim(),
                       manufacturerName: manufacturerController.text.trim(),
                       printerCategories: List.from(selectedCategories),
                       printerSpecs: specsController.text.trim(),
@@ -349,6 +394,7 @@ class ManagePrintersScreen extends StatelessWidget {
 
     // Disposes controllers after the dialog closes.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      printerNameController.dispose();
       manufacturerController.dispose();
       specsController.dispose();
       colorsController.dispose();
@@ -363,7 +409,7 @@ class ManagePrintersScreen extends StatelessWidget {
     }
   }
 
-  // Confirms and deletes a printer listing.
+  // Confirms and deletes a printer.
   Future<void> deletePrinter(BuildContext context, Printer printer) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -372,7 +418,7 @@ class ManagePrintersScreen extends StatelessWidget {
           title: const Text('Delete Printer'),
           content: Text(
             'Are you sure you want to delete '
-            '${printer.manufacturerName}? This cannot be undone.',
+            '${printer.printerName}? This cannot be undone.',
           ),
           actions: [
             TextButton(
@@ -416,6 +462,7 @@ class ManagePrintersScreen extends StatelessWidget {
     TextEditingController controller,
     String label, {
     bool isPrice = false,
+    bool isMultiline = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -423,9 +470,17 @@ class ManagePrintersScreen extends StatelessWidget {
         controller: controller,
         keyboardType: isPrice
             ? const TextInputType.numberWithOptions(decimal: true)
+            : isMultiline
+            ? TextInputType.multiline
             : TextInputType.text,
+        minLines: isMultiline ? 3 : 1,
+        maxLines: isMultiline ? null : 1,
+        textInputAction: isMultiline
+            ? TextInputAction.newline
+            : TextInputAction.next,
         decoration: InputDecoration(
           labelText: label,
+          alignLabelWithHint: isMultiline,
           border: const OutlineInputBorder(),
         ),
         validator: (value) {
@@ -504,12 +559,24 @@ class ManagePrintersScreen extends StatelessWidget {
                           const Icon(Icons.print, size: 30, color: dark),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              printer.manufacturerName,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  printer.printerName,
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  'Manufacturer: ${printer.manufacturerName}',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           Text(

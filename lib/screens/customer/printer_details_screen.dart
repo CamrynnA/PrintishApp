@@ -38,9 +38,9 @@ class PrinterDetailsScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Manufacturer
+            // Printer name
             Text(
-              printer.manufacturerName,
+              printer.printerName,
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -48,7 +48,15 @@ class PrinterDetailsScreen extends StatelessWidget {
               ),
             ),
 
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
+
+            // Manufacturer
+            Text(
+              'Manufacturer: ${printer.manufacturerName}',
+              style: const TextStyle(fontSize: 15, color: Colors.grey),
+            ),
+
+            const SizedBox(height: 12),
 
             // Price
             Text(
