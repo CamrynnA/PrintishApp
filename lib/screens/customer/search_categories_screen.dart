@@ -5,33 +5,44 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../classes/printer.dart';
 import '../authentication/login_screen.dart';
 import 'account_screen.dart';
+import 'printer_details_screen.dart';
 
 import '../../services/cart_service.dart';
 import 'cart_screen.dart';
-
 
 class SearchCategoriesScreen extends StatefulWidget {
   const SearchCategoriesScreen({super.key});
 
   @override
-  State<SearchCategoriesScreen> createState() =>
-      _SearchCategoriesScreenState();
+  State<SearchCategoriesScreen> createState() => _SearchCategoriesScreenState();
 }
 
 class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
   String searchQuery = '';
   final searchController = TextEditingController();
+
   final printerStream = FirebaseFirestore.instance
       .collection('printers')
       .snapshots();
+
+  String selectedCategory = 'All';
+  bool viewingCategories = true;
+
+  final List<String> categories = [
+    'Laser',
+    'Inkjet',
+    'Dot Matrix',
+    'Thermal',
+    'Dye-Sublimation',
+    'Solid Ink',
+    'Large Format',
+  ];
 
   @override
   void dispose() {
     searchController.dispose();
     super.dispose();
   }
-  String selectedCategory = 'All';
-  bool viewingCategories = true;
 
   Future<void> logout(BuildContext context) async {
     final shouldLogout = await showDialog<bool>(
@@ -66,6 +77,15 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),
       (route) => false,
+    );
+  }
+
+  void openPrinterDetails(Printer printer) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PrinterDetailsScreen(printer: printer),
+      ),
     );
   }
 
@@ -164,19 +184,20 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
                     viewingCategories
                         ? 'Browse Categories'
                         : 'Featured Printers',
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF242424),
                     ),
                   ),
                   TextButton(
-                    onPressed: () =>
-                        setState(() {
-                          searchQuery = '';
-                          searchController.clear();
-                          selectedCategory = 'All';
-                        }),
+                    onPressed: () {
+                      setState(() {
+                        searchQuery = '';
+                        searchController.clear();
+                        selectedCategory = 'All';
+                      });
+                    },
                     child: const Text(
                       'View All',
                       style: TextStyle(color: Color(0xFF242424)),
@@ -204,17 +225,13 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
                       .map((doc) => Printer.fromMap(doc.id, doc.data()))
                       .toList();
 
-                  final categories = printers
-                      .expand((printer) => printer.printerCategories)
-                      .toSet()
-                      .toList()
-                    ..sort();
-
-                  // Search text and category selection work together.
                   final query = searchQuery.trim().toLowerCase();
+
                   final matchingPrinters = printers.where((printer) {
-                    final matchesCategory = selectedCategory == 'All' ||
+                    final matchesCategory =
+                        selectedCategory == 'All' ||
                         printer.printerCategories.contains(selectedCategory);
+
                     final searchableText = [
                       printer.manufacturerName,
                       printer.printerSpecs,
@@ -222,31 +239,33 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
                       printer.printerFeatures,
                       ...printer.printerCategories,
                     ].join(' ').toLowerCase();
+
                     return matchesCategory && searchableText.contains(query);
                   }).toList();
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Category filters, shown after choosing Categories.
-                      if (viewingCategories) ...[
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: ['All', ...categories].map((category) {
-                            return ChoiceChip(
-                              label: Text(category),
-                              selected: selectedCategory == category,
-                              selectedColor: const Color(0xFFF5C542),
-                              onSelected: (_) =>
-                                  setState(() {
-                                    selectedCategory = category;
-                                  }),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
+                      // Category filters
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: ['All', ...categories].map((category) {
+                          return ChoiceChip(
+                            label: Text(category),
+                            selected: selectedCategory == category,
+                            selectedColor: const Color(0xFFF5C542),
+                            onSelected: (_) {
+                              setState(() {
+                                selectedCategory = category;
+                              });
+                            },
+                          );
+                        }).toList(),
+                      ),
+
+                      const SizedBox(height: 16),
+
                       if (matchingPrinters.isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(vertical: 24),
@@ -254,7 +273,7 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
                         )
                       else
                         ...matchingPrinters.map(
-                              (printer) => printerCard(context, printer),
+                          (printer) => printerCard(context, printer),
                         ),
                     ],
                   );
@@ -268,40 +287,26 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
       // Bottom navigation
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: 1,
-        // Categories is selected
         selectedItemColor: const Color(0xFF242424),
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
-
         onTap: (index) {
-          // Return to Home
           if (index == 0) {
             Navigator.pop(context);
-          }
-          // Categories
-          else if (index == 1) {
+          } else if (index == 1) {
             // Already on Categories
-          }
-          // Shopping Cart
-          else if (index == 2) {
+          } else if (index == 2) {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const CartScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const CartScreen()),
             );
-          }
-          // Account
-          else if (index == 3) {
+          } else if (index == 3) {
             Navigator.push(
               context,
-              MaterialPageRoute(
-                builder: (context) => const AccountScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const AccountScreen()),
             );
           }
         },
-
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
@@ -324,76 +329,80 @@ class _SearchCategoriesScreenState extends State<SearchCategoriesScreen> {
     );
   }
 
-  // Featured printer card
+  // Printer listing card
   Widget printerCard(BuildContext context, Printer printer) {
     return Card(
       color: Colors.white,
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 85,
-              height: 85,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openPrinterDetails(printer),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 85,
+                height: 85,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.print, size: 45, color: Colors.grey),
               ),
-              child: const Icon(Icons.print, size: 45, color: Colors.grey),
-            ),
 
-            const SizedBox(width: 16),
+              const SizedBox(width: 16),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    printer.manufacturerName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF242424),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      printer.manufacturerName,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF242424),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    printer.printerCategories.join(', '),
-                    style: const TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '\$${printer.printerPrice.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF242424),
+                    const SizedBox(height: 5),
+                    Text(
+                      printer.printerCategories.join(', '),
+                      style: const TextStyle(fontSize: 13, color: Colors.grey),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Text(
+                      '\$${printer.printerPrice.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF242424),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            //Added to cart button and banner
-            IconButton(
-              icon: const Icon(Icons.add),
-              color: const Color(0xFF242424),
-              tooltip: 'Add to Cart',
-              onPressed: () {
-                CartService.instance.addPrinter(printer);
+              // Add to cart button
+              IconButton(
+                icon: const Icon(Icons.add),
+                color: const Color(0xFF242424),
+                tooltip: 'Add to Cart',
+                onPressed: () {
+                  CartService.instance.addPrinter(printer);
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Printer added to cart'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
-            ),
-          ],
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Printer added to cart'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
