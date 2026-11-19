@@ -5,9 +5,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../classes/printer.dart';
 import '../authentication/login_screen.dart';
 import 'account_screen.dart';
+import 'printer_details_screen.dart';
 
 import '../../services/cart_service.dart';
 import 'cart_screen.dart';
+import 'search_categories_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -45,6 +47,15 @@ class HomeScreen extends StatelessWidget {
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),
       (route) => false,
+    );
+  }
+
+  void openPrinterDetails(BuildContext context, Printer printer) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => PrinterDetailsScreen(printer: printer),
+      ),
     );
   }
 
@@ -145,7 +156,14 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SearchCategoriesScreen(),
+                        ),
+                      );
+                    },
                     child: const Text(
                       'View All',
                       style: TextStyle(color: Color(0xFF242424)),
@@ -201,7 +219,14 @@ class HomeScreen extends StatelessWidget {
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         onTap: (index) {
-          if (index == 2) {
+          if (index == 1) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SearchCategoriesScreen(),
+              ),
+            );
+          } else if (index == 2) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const CartScreen()),
@@ -242,69 +267,78 @@ class HomeScreen extends StatelessWidget {
       elevation: 1,
       margin: const EdgeInsets.only(bottom: 12),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            Container(
-              width: 85,
-              height: 85,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF5F5F5),
-                borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openPrinterDetails(context, printer),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                width: 85,
+                height: 85,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F5F5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.print, size: 45, color: Colors.grey),
               ),
-              child: const Icon(Icons.print, size: 45, color: Colors.grey),
-            ),
 
-            const SizedBox(width: 16),
+              const SizedBox(width: 16),
 
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    printer.manufacturerName,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF242424),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      printer.printerName,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF242424),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    printer.printerCategories.join(', '),
-                    style: const TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '\$${printer.printerPrice.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF242424),
+                    const SizedBox(height: 5),
+                    Text(
+                      'Manufacturer: ${printer.manufacturerName}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 5),
+                    Text(
+                      printer.printerCategories.join(', '),
+                      style: const TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '\$${printer.printerPrice.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF242424),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            //Added to cart button and banner
-            IconButton(
-              icon: const Icon(Icons.add),
-              color: const Color(0xFF242424),
-              tooltip: 'Add to Cart',
-              onPressed: () {
-                CartService.instance.addPrinter(printer);
+              // Add to cart button
+              IconButton(
+                icon: const Icon(Icons.add),
+                color: const Color(0xFF242424),
+                tooltip: 'Add to Cart',
+                onPressed: () {
+                  CartService.instance.addPrinter(printer);
 
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Printer added to cart'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
-            ),
-          ],
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Printer added to cart'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
