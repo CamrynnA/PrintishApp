@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../services/order_service.dart';
 
-// Shows the current customer's completed orders from Firestore.
+// Shows the current customer's orders from Firestore.
 class OrderHistoryScreen extends StatelessWidget {
   const OrderHistoryScreen({super.key});
 
@@ -35,9 +35,11 @@ class OrderHistoryScreen extends StatelessWidget {
                   final aDate = a.data()['orderDate'];
                   final bDate = b.data()['orderDate'];
                   final aTime = aDate is Timestamp
-                      ? aDate.millisecondsSinceEpoch : 0;
+                      ? aDate.millisecondsSinceEpoch
+                      : 0;
                   final bTime = bDate is Timestamp
-                      ? bDate.millisecondsSinceEpoch : 0;
+                      ? bDate.millisecondsSinceEpoch
+                      : 0;
                   return bTime.compareTo(aTime);
                 });
 
@@ -56,7 +58,8 @@ class OrderHistoryScreen extends StatelessWidget {
                     final dateText = placed == null
                         ? 'Date unavailable'
                         : '${placed.month}/${placed.day}/${placed.year}';
-                    final total = (order['orderTotal'] as num?)?.toDouble() ?? 0;
+                    final total =
+                        (order['orderTotal'] as num?)?.toDouble() ?? 0;
                     final rawItems = order['orderItems'];
                     final items = rawItems is List ? rawItems : [];
 
@@ -67,25 +70,57 @@ class OrderHistoryScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Order ${document.id.substring(0, 8)}',
-                                style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              'Order ${document.id.substring(0, 8)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                             Text(dateText),
-                            Text('Status: ${order['orderStatus'] ?? 'Unknown'}'),
+                            Text(
+                              'Status: ${order['orderStatus'] ?? 'Unknown'}',
+                            ),
                             const SizedBox(height: 8),
-                            // Show printer names, quantities, and purchase prices.
+
+                            // Show printer name, manufacturer, quantity, and price.
                             for (final rawItem in items)
                               if (rawItem is Map)
                                 Padding(
-                                  padding: const EdgeInsets.only(bottom: 4),
-                                  child: Text(
-                                    '${rawItem['manufacturerName'] ?? 'Printer'} '
-                                    'x${rawItem['quantity'] ?? 1} — '
-                                    '\$${((rawItem['unitPrice'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)} each',
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        rawItem['printerName'] ?? 'Printer',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Manufacturer: ${rawItem['manufacturerName'] ?? 'Unknown'}',
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          color: Colors.grey,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Quantity: ${rawItem['quantity'] ?? 1}',
+                                      ),
+                                      Text(
+                                        '\$${((rawItem['unitPrice'] as num?)?.toDouble() ?? 0).toStringAsFixed(2)} each',
+                                      ),
+                                    ],
                                   ),
                                 ),
+
                             const SizedBox(height: 8),
-                            Text('Total: \$${total.toStringAsFixed(2)}',
-                                style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(
+                              'Total: \$${total.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),

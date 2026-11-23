@@ -32,6 +32,7 @@ class CartScreen extends StatelessWidget {
                   itemCount: cart.items.length,
                   itemBuilder: (context, index) {
                     final item = cart.items[index];
+
                     return Card(
                       color: Colors.white,
                       child: Padding(
@@ -39,16 +40,32 @@ class CartScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Printer name
                             Text(
-                              item.printer.manufacturerName,
+                              item.printer.printerName,
                               style: const TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            //Fixed
+
+                            const SizedBox(height: 4),
+
+                            // Manufacturer
+                            Text(
+                              'Manufacturer: ${item.printer.manufacturerName}',
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.grey,
+                              ),
+                            ),
+
+                            const SizedBox(height: 6),
+
                             Text(item.printer.printerCategories.join(', ')),
+
                             Text('\$${item.unitPrice.toStringAsFixed(2)} each'),
+
                             Row(
                               children: [
                                 IconButton(
