@@ -67,6 +67,59 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     }
   }
 
+  // Confirms and deletes a customer account.
+  Future<void> deleteUser(User user) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Delete Customer Account?'),
+          content: Text(
+            'This action is permanent. Are you sure you want to delete '
+            '${user.fullName}\'s customer profile? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Delete Account'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true || !mounted) return;
+
+    try {
+      await userService.deleteCustomer(user.userID);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${user.fullName}\'s customer profile was deleted.'),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to delete this customer account.'),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -200,10 +253,25 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
                                 Icons.verified_user,
                                 color: Colors.green,
                               )
-                            : IconButton(
-                                tooltip: 'Promote to Admin',
-                                icon: const Icon(Icons.admin_panel_settings),
-                                onPressed: () => promoteUser(user),
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    tooltip: 'Promote to Admin',
+                                    icon: const Icon(
+                                      Icons.admin_panel_settings,
+                                    ),
+                                    onPressed: () => promoteUser(user),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Delete Customer',
+                                    icon: const Icon(
+                                      Icons.delete,
+                                      color: Colors.red,
+                                    ),
+                                    onPressed: () => deleteUser(user),
+                                  ),
+                                ],
                               ),
                       ),
                     );

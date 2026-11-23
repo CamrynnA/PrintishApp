@@ -21,9 +21,38 @@ class UserService {
     await userCollection.doc(userID).update({'role': 'admin'});
   }
 
-  //Lets users edit their profile
-  Future<void> updateMyFullName(String fullName) async {
+  // Deletes a customer's Firestore profile.
+  Future<void> deleteCustomer(String userID) async {
+    final currentUser = auth.FirebaseAuth.instance.currentUser;
 
+    if (currentUser == null) {
+      throw StateError('You must be logged in.');
+    }
+
+    // Verify that the current user is an admin.
+    final adminDocument = await userCollection.doc(currentUser.uid).get();
+
+    if (!adminDocument.exists || adminDocument.data()?['role'] != 'admin') {
+      throw StateError('Only admins can delete customer accounts.');
+    }
+
+    // Verify that the selected account exists.
+    final customerDocument = await userCollection.doc(userID).get();
+
+    if (!customerDocument.exists) {
+      throw StateError('Customer account not found.');
+    }
+
+    // Prevent deleting admin accounts.
+    if (customerDocument.data()?['role'] != 'customer') {
+      throw StateError('Only customer accounts can be deleted.');
+    }
+
+    await userCollection.doc(userID).delete();
+  }
+
+  // Lets users edit their profile.
+  Future<void> updateMyFullName(String fullName) async {
     final currentUser = auth.FirebaseAuth.instance.currentUser;
 
     if (currentUser == null) {
@@ -36,9 +65,6 @@ class UserService {
       throw ArgumentError('Name must be 2 to 80 characters.');
     }
 
-    await userCollection.doc(currentUser.uid).update({
-      'fullName': name,
-    });
+    await userCollection.doc(currentUser.uid).update({'fullName': name});
   }
-
 }
