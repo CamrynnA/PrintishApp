@@ -12,7 +12,11 @@ class OrderService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   // Creates an order and a matching simulated payment in a single batch.
-  Future<app.Order> placeOrder(List<CartItem> cartItems) async {
+  Future<app.Order> placeOrder(
+      List<CartItem> cartItems, {
+        required Map<String, dynamic> shippingInfo,
+      }) async {
+    // Get the currently logged-in customer.
     final user = _auth.currentUser;
 
     if (user == null) {
@@ -79,6 +83,8 @@ class OrderService {
       'orderTotal': order.orderTotal,
       'orderStatus': order.orderStatus,
       'orderItems': savedItems,
+
+      'shippingInfo': shippingInfo,
     });
 
     batch.set(paymentRef, {...payment.toMap(), 'userID': user.uid});

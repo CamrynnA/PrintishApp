@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../authentication/login_screen.dart';
 
 import 'order_history_screen.dart';
+import 'edit_profile_screen.dart';
 
 class AccountScreen extends StatefulWidget {
   const AccountScreen({super.key});
@@ -184,17 +185,34 @@ class _AccountScreenState extends State<AccountScreen> {
 
                 const SizedBox(height: 12),
 
+
                 // Edit profile option
                 accountOption(
                   icon: Icons.person_outline,
                   title: 'Edit Profile',
                   subtitle: 'Update your account information',
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Edit Profile is coming soon.'),
+
+                  onTap: () async {
+
+                    final saved = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditProfileScreen(
+                          initialName: fullName,
+                          email: email,
+                        ),
                       ),
                     );
+
+                    if (!context.mounted) return;
+
+                    if (saved == true) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Profile updated successfully!'),
+                        ),
+                      );
+                    }
                   },
                 ),
 
