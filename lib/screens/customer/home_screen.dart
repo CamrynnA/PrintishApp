@@ -11,8 +11,16 @@ import '../../services/cart_service.dart';
 import 'cart_screen.dart';
 import 'search_categories_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // Stores the randomly selected featured printers for this app session.
+  List<String>? _featuredPrinterIds;
 
   Future<void> logout(BuildContext context) async {
     final shouldLogout = await showDialog<bool>(
@@ -107,23 +115,6 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Search bar
-              TextField(
-                decoration: InputDecoration(
-                  hintText: 'Search printers...',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
               // Welcome section
               const Text(
                 'Find the right printer for you.',
@@ -174,7 +165,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 10),
 
-              // Loads printers from Firestore
+              // Loads and randomly selects up to 5 printers from Firestore
               StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: FirebaseFirestore.instance
                     .collection('printers')
@@ -195,8 +186,32 @@ class HomeScreen extends StatelessWidget {
                     return const Text('No printers are available yet.');
                   }
 
+                  // Randomly select printers only once per app session.
+                  if (_featuredPrinterIds == null) {
+                    final shuffledIds =
+                        printerDocuments.map((document) => document.id).toList()
+                          ..shuffle();
+
+                    _featuredPrinterIds = shuffledIds.take(5).toList();
+                  }
+
+                  // Keep the original selection and its order.
+                  final documentsById = {
+                    for (final document in printerDocuments)
+                      document.id: document,
+                  };
+
+                  final featuredDocuments = _featuredPrinterIds!
+                      .where(documentsById.containsKey)
+                      .map((id) => documentsById[id]!)
+                      .toList();
+
+                  if (featuredDocuments.isEmpty) {
+                    return const Text('No featured printers are available.');
+                  }
+
                   return Column(
-                    children: printerDocuments.map((document) {
+                    children: featuredDocuments.map((document) {
                       final printer = Printer.fromMap(
                         document.id,
                         document.data(),
