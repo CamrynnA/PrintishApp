@@ -9,11 +9,11 @@ Printish is a printer shopping application built with Flutter that allows custom
 
 ### Customer Home Screen
 
-![Customer Home Screen](screenshots/customer_home.png)
+![Customer Home Screen](readme_screenshots/customer_home.png)
 
 ### Admin Dashboard
 
-![Admin Dashboard](screenshots/admin_dashboard.png)
+![Admin Dashboard](readme_screenshots/admin_dashboard.png)
 
 ## Setup and Run Instructions
 
